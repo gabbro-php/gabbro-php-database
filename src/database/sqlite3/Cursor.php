@@ -22,6 +22,7 @@
 namespace gabbro\database\sqlite3;
 
 use gabbro\database\Cursor as ICursor;
+use gabbro\database\BaseCursor;
 use gabbro\exception\SQLException;
 use SQLite3Result;
 use Throwable;
@@ -29,7 +30,7 @@ use Throwable;
 /**
  * Result cursor for `SQLite` databases
  */
-class Cursor implements ICursor {
+class Cursor extends BaseCursor {
 
     /**
      * @ignore

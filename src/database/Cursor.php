@@ -21,6 +21,7 @@
 
 namespace gabbro\database;
 
+use gabbro\database\Cursor\Value;
 use gabbro\feature\Closeable;
 use gabbro\exception\SQLException;
 
@@ -87,10 +88,33 @@ interface Cursor extends Closeable {
      * or the name of the column.
      *
      * @template T
-     * @param int|string $column                The position or name of the column.
-     * @param T|null $default                   A default value to return on `NULL` values. 
+     * @param int|string $column   The position or name of the column.
+     * @param mixed      $default  The default value to use when the column
+     *                             contains `NULL`. If not provided, `NULL`
+     *                             will be assumed.
      *
      * @return ($default is null ? T|null : T)  The value of the column.
      */
     function getColumn(int|string $column, mixed $default = null): mixed;
+    
+    
+    /**
+     * Get a column value as a Value wrapper.
+     *
+     * Retrieves the value from the specified column in the current row
+     * and wraps it in a {@see Value} object. The column may be referenced
+     * by its numeric position in the result set or by its column name.
+     *
+     * If the column value is `NULL`, the provided default will be used
+     * instead. The default is wrapped into a Value object in the same way
+     * as values retrieved from the database.
+     *
+     * @param int|string $column   The position or name of the column.
+     * @param mixed      $default  The default value to use when the column
+     *                             contains `NULL`. If not provided, `NULL`
+     *                             will be assumed.
+     *
+     * @return Value  The wrapped column value.
+     */
+    function getValue(int|string $column, mixed $default = null): Value;
 }
