@@ -174,7 +174,7 @@ class Connection extends BaseConnection {
         
         } else if ($this->autoCommit) {
             try {
-                $this->autoCommit = !$this->db->exec("BEGIN");
+                $this->autoCommit = !$this->db->exec("BEGIN IMMEDIATE");
                 $this->rollback = true;
 
             } catch (Throwable $e) {
