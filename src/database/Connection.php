@@ -152,13 +152,15 @@ interface Connection extends Closeable {
      *
      * __Placeholders__:
      *
-     * | Chars | Type    |
-     * | :---- | :------ |
-     * | %s    | string  |
-     * | %i    | integer |
-     * | %f    | float   |
-     * | %d    | numeric |
-     * | %b    | blob    |
+     * | Chars            | Type                                    |
+     * | :--------------- | :-------------------------------------- |
+     * | %s, %{string}    | string                                  |
+     * | %i, %{int}       | integer                                 |
+     * | %l, %{long}      | long                                    |
+     * | %f, %{float}     | float                                   |
+     * | %d, %{double}    | double                                  |
+     * | %t, %{datetime}  | Date time object, string or a timestamp |
+     * | %b, %{blob}      | blob                                    |
      *
      * @param string $sql       SQL that this statement will execute.
      *
@@ -178,12 +180,14 @@ interface Connection extends Closeable {
      *
      * __Placeholders__:
      *
-     * | Chars | Type    |
-     * | :---- | :------ |
-     * | %s    | string  |
-     * | %i    | integer |
-     * | %f    | float   |
-     * | %d    | numeric |
+     * | Chars            | Type                                    |
+     * | :--------------- | :-------------------------------------- |
+     * | %s, %{string}    | string                                  |
+     * | %i, %{int}       | integer                                 |
+     * | %l, %{long}      | long                                    |
+     * | %f, %{float}     | float                                   |
+     * | %d, %{double}    | double                                  |
+     * | %t, %{datetime}  | Date time object, string or a timestamp |
      *
      * @param string $sql           The SQL string to execute.
      * @param mixed $data           Data for the placeholders.
@@ -204,12 +208,14 @@ interface Connection extends Closeable {
      *
      * __Placeholders__:
      *
-     * | Chars | Type    |
-     * | :---- | :------ |
-     * | %s    | string  |
-     * | %i    | integer |
-     * | %f    | float   |
-     * | %d    | numeric |
+     * | Chars            | Type                                    |
+     * | :--------------- | :-------------------------------------- |
+     * | %s, %{string}    | string                                  |
+     * | %i, %{int}       | integer                                 |
+     * | %l, %{long}      | long                                    |
+     * | %f, %{float}     | float                                   |
+     * | %d, %{double}    | double                                  |
+     * | %t, %{datetime}  | Date time object, string or a timestamp |
      *
      * @param string $sql           The SQL string to execute.
      * @param mixed $data           Data for the placeholders.

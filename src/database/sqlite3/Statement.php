@@ -21,11 +21,16 @@
 
 namespace gabbro\database\sqlite3;
 
+use gabbro\exception\ValueTypeException;
 use gabbro\exception\SQLException;
 use gabbro\database\Statement as IStatement;
 use gabbro\database\SqlParam;
 use SQLite3Stmt;
 use Throwable;
+use Exception;
+use DateTimeInterface;
+use DateTimeImmutable;
+
 
 /**
  * Prepared Statement class for `SQLite` databases
@@ -87,11 +92,13 @@ class Statement implements IStatement {
      * @var array<string,int>
      */
     protected array $types = [
-        "i" => SQLITE3_INTEGER,
-        "f" => SQLITE3_FLOAT,
-        "d" => SQLITE3_FLOAT,
-        "s" => SQLITE3_TEXT,
-        "b" => SQLITE3_BLOB
+        "datetime" => SQLITE3_INTEGER,
+        "int" => SQLITE3_INTEGER,
+        "long" => SQLITE3_INTEGER,
+        "float" => SQLITE3_FLOAT,
+        "double" => SQLITE3_FLOAT,
+        "string" => SQLITE3_TEXT,
+        "blob" => SQLITE3_BLOB
     ];
 
     /**
@@ -206,6 +213,53 @@ class Statement implements IStatement {
     }
     
     /**
+     * @ignore
+     *
+     * Helper to bind values for the next prepared statement. 
+     *
+     * @param mixed &...$data
+     */
+    protected function bindValues(mixed &...$data): void {
+        foreach ($data as $pos => &$value) {
+            $param = $this->boundVals[$pos];
+            
+            // We need to handle DateTime as this is set to INTEGER in the prepared statement.
+            if ($param->type == "datetime" && !is_int($value)) {
+                try {
+                    if ($value instanceof DateTimeInterface) {
+                        $dt = $value;
+                    
+                    } else if (is_float($value)) {
+                        $dt = DateTimeImmutable::createFromFormat("U.u", sprintf("%.6F", $value));
+                        
+                        if ($dt === false) {
+                            throw new Exception("Invalid format");
+                        }
+                    
+                    } else if (is_string($value)) {
+                        $dt = new DateTimeImmutable($value);
+                    
+                    } else {
+                        throw new Exception("Invalid format");
+                    }
+                    
+                    $dt = $dt->getTimestamp();
+                    $this->boundVals[$pos]->value = &$dt;
+                    
+                } catch (Throwable $e) {
+                    throw new ValueTypeException(
+                        "Invalid datetime format", 
+                        previous: $e
+                    );
+                }
+                
+            } else {
+                $this->boundVals[$pos]->value = &$value;
+            }
+        }
+    }
+    
+    /**
      * {@inheritdoc}
      *
      * The {@see Cursor} returned by this method is bound to this instance. 
@@ -217,10 +271,9 @@ class Statement implements IStatement {
     public function enquire(mixed &...$data): Cursor {
         if ($this->stmt == null) {
             throw new SQLException("Cannot query a closed statement");
-        }
-    
-        foreach ($data as $pos => &$value) {
-            $this->boundVals[$pos]->value = &$value;
+            
+        } else {
+            $this->bindValues(...$data);
         }
 
         $numRows = -1;
@@ -291,10 +344,9 @@ class Statement implements IStatement {
     public function execute(mixed &...$data): int {
         if ($this->stmt == null) {
             throw new SQLException("Cannot execute a closed statement");
-        }
-    
-        foreach ($data as $pos => &$value) {
-            $this->boundVals[$pos]->value = &$value;
+            
+        } else {
+            $this->bindValues(...$data);
         }
         
         if ($this->reset && !$this->stmt->reset()) {

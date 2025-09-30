@@ -24,6 +24,7 @@ namespace gabbro\database;
 use gabbro\feature\Stringable;
 use gabbro\utils\Shift;
 use gabbro\parser\Parser;
+use DateTimeInterface;
 
 /**
  * Base Connection class that drivers can extend from.
@@ -68,7 +69,7 @@ abstract class BaseConnection implements Connection {
         if (is_int($data) || is_float($data)) {
             return strval($data);
 
-        } elseif (is_bool($data)) {
+        } else if (is_bool($data)) {
             return $data ? "1" : "0";
 
         } else if (is_string($data)) {
@@ -93,13 +94,13 @@ abstract class BaseConnection implements Connection {
      * ```php
      * $params = [];
      * $sql = $conn->parseSQLParam(
-     *     "SELECT * FROM users WHERE id = %i AND role = %s",
+     *     "SELECT * FROM users WHERE id = %i AND role = %{string}",
      *     $params
      * );
      *
      * // $sql === "SELECT * FROM users WHERE id = ? AND role = ?"
-     * // $params[0] = SqlParam("i", 0)
-     * // $params[1] = SqlParam("s", 1)
+     * // $params[0] = SqlParam("int", 0)
+     * // $params[1] = SqlParam("string", 1)
      * ```
      *
      * @param string $sql
@@ -114,7 +115,20 @@ abstract class BaseConnection implements Connection {
      */
     public function parseSQLParam(string $sql, array &$params): string {
         return Parser::formatCallback($sql, function(string $type, int $target, int $index) use (&$params): string {
+            $type = match ($type) {
+                's' => "string",
+                'f' => "float",
+                'd' => "double",
+                'i' => "int",
+                'l' => "long",
+                't' => "datetime",
+                'b' => "blob",
+                        
+                default => $type
+            };
+        
             $params[] = new SqlParam($type, $target);
+            
             return "?";
         });
     }
@@ -144,10 +158,15 @@ abstract class BaseConnection implements Connection {
         return Parser::formatCallback($sql, function(string $type, int $target, int $index) use (&$values): string {
             $value = $values[$target];
             $value = match ($type) {
-                's' => Shift::toString($value),
-                'f' => Shift::toFloat($value),
-                'd' => Shift::toNumber($value),
-                'i' => Shift::toInteger($value),
+                's', "string"   => Shift::toString($value),
+                'f', "float"    => Shift::toFloat($value),
+                'd', "double"   => Shift::toFloat($value),
+                'i', "int"      => Shift::toInteger($value),
+                'l', "long"     => Shift::toInteger($value),
+
+                't', "datetime" => is_string($value)
+                        ? Shift::toString($value) : Shift::toNumber($value),
+                        
                 default => null
             };
             
