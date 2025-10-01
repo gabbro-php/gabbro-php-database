@@ -56,7 +56,7 @@ class SqlParam {
     /**
      * The bound value of this param.
      *
-     * @var mixed $value
+     * @var mixed|null $value
      */
     public mixed $value = null;
     

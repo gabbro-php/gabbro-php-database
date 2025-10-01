@@ -28,6 +28,9 @@ abstract class StatementTestCase extends TestCase {
         $this->stmt->execute($name);
         $select = $this->conn->prepare("SELECT * FROM stmt_test WHERE name = %s");
         $cursor = $select->enquire($name);
+        
         $this->assertInstanceOf(Cursor::class, $cursor);
+        $this->assertTrue($cursor->moveToNext());
+        $this->assertSame($name, $cursor->getValue("name")->asString());
     }
 }

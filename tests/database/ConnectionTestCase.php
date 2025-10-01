@@ -28,8 +28,10 @@ abstract class ConnectionTestCase extends TestCase {
         $this->conn->execute("CREATE TABLE test2 (id INTEGER PRIMARY KEY, name TEXT)");
         $this->conn->execute("INSERT INTO test2 (name) VALUES (%s)", "Bob");
 
-        $cursor = $this->conn->enquire("SELECT * FROM test2");
+        $cursor = $this->conn->enquire("SELECT * FROM test2 WHERE name = %s", "Bob");
         $this->assertInstanceOf(Cursor::class, $cursor);
+        $this->assertTrue($cursor->moveToNext());
+        $this->assertSame("Bob", $cursor->getValue("name")->asString());
     }
 
     public function testPrepareReturnsStatement(): void {

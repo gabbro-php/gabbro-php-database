@@ -241,7 +241,7 @@ class Statement implements IStatement {
                     }
                     
                     $dt = $dt->getTimestamp();
-                    $param->value = &$dt;
+                    $param->value = $dt;
                     
                 } catch (Throwable $e) {
                     throw new ValueTypeException(
@@ -251,11 +251,9 @@ class Statement implements IStatement {
                 }
                 
             } else {
-                $param->value = &$value;
+                $param->value = $value;
             }
         }
-        
-        var_dump($this->boundVals);
     }
     
     /**
