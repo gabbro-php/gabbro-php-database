@@ -96,10 +96,7 @@ class Cursor extends BaseCursor {
             try {
                 $this->result->finalize();
 
-            } catch (Throwable $e) {
-                throw new SQLException($e->getMessage(), $e->getCode(), $e);
-
-            } finally {
+            } catch (Throwable $e) {} finally {
                 $this->result = null;
             }
             

@@ -135,7 +135,7 @@ class Statement implements IStatement {
                 } else {
                     $this->boundVals[$i] = $param;
                 }
-
+                
                 $stmt->bindParam(
                     $pos+1,
                     $param->value,
@@ -183,11 +183,6 @@ class Statement implements IStatement {
      */
     function close(): void {
         if ($this->stmt !== null) {
-            $this->stmt->close();
-            $this->stmt = null;
-            $this->conn = null;
-            $this->boundVals = [];
-            
             if ($this->cursor !== null) {
                 $this->cursor->close();
                 $this->cursor = null;
@@ -197,6 +192,11 @@ class Statement implements IStatement {
                 $this->stmt_count->close();
                 $this->stmt_count = null;
             }
+        
+            $this->stmt->close();
+            $this->stmt = null;
+            $this->conn = null;
+            $this->boundVals = [];
         }
     }
     
@@ -241,7 +241,7 @@ class Statement implements IStatement {
                     }
                     
                     $dt = $dt->getTimestamp();
-                    $this->boundVals[$pos]->value = &$dt;
+                    $param->value = &$dt;
                     
                 } catch (Throwable $e) {
                     throw new ValueTypeException(
@@ -251,9 +251,11 @@ class Statement implements IStatement {
                 }
                 
             } else {
-                $this->boundVals[$pos]->value = &$value;
+                $param->value = &$value;
             }
         }
+        
+        var_dump($this->boundVals);
     }
     
     /**
