@@ -282,17 +282,14 @@ class Connection extends BaseConnection {
     public function enquire(string $sql, mixed ...$data): Cursor {
         if ($this->db == null) {
             throw new SQLException("Cannot query a closed database");
-        }    
-
-        $sql = trim($sql);
-        $action = strtolower(substr($sql, 0, strpos($sql, ' ') ?: null));
-        $numRows = -1;
-
-        if (count($data) > 0) {
+            
+        } else if (count($data) > 0) {
             $sql = $this->embedSQLValues($sql, ...$data);
         }
+        
+        $numRows = -1;
 
-        if ($this->queryCount && $action == "select") {
+        if ($this->queryCount && substr(ltrim($sql), 0, 6) == "select") {
             try {
                 /*
                  * Work-around for SQLite's missing number of rows feature
@@ -309,27 +306,33 @@ class Connection extends BaseConnection {
 
             } catch (Throwable $e) {}
         }
+        
+        $result = false;
 
         try {
             $result = $this->db->query($sql);
 
-            /*
-             * This is to combat Bug: #64531
-             *
-             * Whenever that result set is accessed, the statement
-             * that produced it, will be executed a second time. NOT good on statements
-             * that make changes to the database. Now, such statements should not be executed
-             * from this method, but it might and it should not produce issues.
-             *
-             * Also, these types of statements should not produce result sets to begin with,
-             * and that is the way IMDB works, so this is also a mater of consistency.
-             */
-            if ($result == false || $result->numColumns() == 0) {
-                $result = null;
-            }
-
         } catch (Throwable $e) {
             throw new SQLException($e->getMessage(), $e->getCode(), $e);
+        }
+        
+        /*
+         * This is to combat Bug: #64531
+         *
+         * Whenever that result set is accessed, the statement
+         * that produced it, will be executed a second time. NOT good on statements
+         * that make changes to the database. Now, such statements should not be executed
+         * from this method, but it might and it should not produce issues.
+         *
+         * Also, these types of statements should not produce result sets to begin with,
+         * and that is the way IMDB works, so this is also a mater of consistency.
+         */
+        if ($result !== false && $result->numColumns() == 0) {
+            $result->finalize();
+            $result = null;
+            
+        } else if ($result === false) {
+            throw new SQLException($this->db->lastErrorMsg(), $this->db->lastErrorCode());
         }
 
         return new Cursor($result, $numRows);
@@ -347,16 +350,21 @@ class Connection extends BaseConnection {
         } else if (count($data) > 0) {
             $sql = $this->embedSQLValues($sql, ...$data);
         }
+        
+        $res = false;
 
         try {
-            $this->db->exec($sql);
-            $numRows = $this->db->changes();
+            $res = $this->db->exec($sql);
 
         } catch (Throwable $e) {
             throw new SQLException($e->getMessage(), $e->getCode(), $e);
         }
+        
+        if ($res === false) {
+            throw new SQLException($this->db->lastErrorMsg(), $this->db->lastErrorCode());
+        }
 
-        return $numRows;
+        return $this->db->changes();
     }
 }
 

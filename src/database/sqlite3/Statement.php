@@ -149,11 +149,8 @@ class Statement implements IStatement {
         } catch (Throwable $e) {
             throw new SQLException($e->getMessage(), $e->getCode(), $e);
         }
-        
-        $sql = trim($sql);
-        $action = strtolower(substr($sql, 0, strpos($sql, ' ') ?: null));
-        
-        if ($queryCount && $action == "select") {
+
+        if ($queryCount && substr(ltrim($sql), 0, 6) == "select") {
             /*
              * Try creating the row count work-around stmt.
              * However, do not crash if it fails, we do have other methods to use.
@@ -289,6 +286,7 @@ class Statement implements IStatement {
                         }
                         
                         $result->finalize();
+                        $result = null;
                     }
                 }
 
@@ -304,36 +302,43 @@ class Statement implements IStatement {
             }
         }
         
+        $result = false;
+        
         try {        
             $result = $this->stmt->execute();
-
-            /*
-             * This is to combat Bug: #64531
-             *
-             * Whenever that result set is accessed, the statement
-             * that produced it, will be executed a second time. NOT good on statements
-             * that make changes to the database. Now, such statements should not be executed
-             * from this method, but it might and it should not produce issues.
-             *
-             * Also, these types of statements should not produce result sets to begin with,
-             * and that is the way IMDB works, so this is also a mater of consistency.
-             */
-            if ($result === false || $result->numColumns() == 0) {
-                if ($result !== false) {
-                    $result->finalize();
-                }
-                
-                $result = null;
-            }
-            
-            $this->reset = true;
-            $this->cursor = new Cursor($result, $numRows);
-            
-            return $this->cursor;
 
         } catch (Throwable $e) {
             throw new SQLException($e->getMessage(), $e->getCode(), $e);
         }
+        
+        /*
+         * This is to combat Bug: #64531
+         *
+         * Whenever that result set is accessed, the statement
+         * that produced it, will be executed a second time. NOT good on statements
+         * that make changes to the database. Now, such statements should not be executed
+         * from this method, but it might and it should not produce issues.
+         *
+         * Also, these types of statements should not produce result sets to begin with,
+         * and that is the way IMDB works, so this is also a mater of consistency.
+         */
+        if ($result !== false) {
+            if ($result->numColumns() == 0) {
+                $result->finalize();
+                $result = null;
+            }
+            
+        } else {
+            /** @phpstan-ignore-next-line */
+            $db = $this->conn->getRawDatabase();
+            // Should not be required, if the connection is setup to throw exceptions.
+            throw new SQLException($db->lastErrorMsg(), $db->lastErrorCode());
+        }
+        
+        $this->reset = true;
+        $this->cursor = new Cursor($result, $numRows);
+        
+        return $this->cursor;
     }
     
     /**
@@ -352,30 +357,34 @@ class Statement implements IStatement {
         if ($this->reset && !$this->stmt->reset()) {
             throw new SQLException("Failed to reset the prepared statement");
         }
+        
+        $result = false;
 
         try {        
             $result = $this->stmt->execute();
-            
-            /** @phpstan-ignore-next-line */
-            $db = $this->conn->getRawDatabase();
-            $numRows = $db->changes();
-            
-            /*
-             * Not needed, close it and remove the reference
-             */
-            if ($result !== false) {
-                $result->finalize();
-            }
-            
-            $result = null;
-            
             $this->reset = true;
-            
-            return $numRows;
 
         } catch (Throwable $e) {
             throw new SQLException($e->getMessage(), $e->getCode(), $e);
         }
+        
+        /** @phpstan-ignore-next-line */
+        $db = $this->conn->getRawDatabase();
+        $numRows = $db->changes();
+        
+        /*
+         * Not needed, close it and remove the reference
+         */
+        if ($result !== false) {
+            $result->finalize();
+            $result = null;
+            
+        } else {
+            // Should not be required, if the connection is setup to throw exceptions.
+            throw new SQLException($db->lastErrorMsg(), $db->lastErrorCode());
+        }
+        
+        return $numRows;
     }
 }
 
