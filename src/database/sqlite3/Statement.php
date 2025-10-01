@@ -122,7 +122,7 @@ class Statement implements IStatement {
         try {
             $stmt = $db->prepare($sql);
             
-            if ($stmt == false) {
+            if ($stmt === false) {
                 throw new SQLException("Failed to prepare SQL Statement");
             }
             
@@ -158,7 +158,7 @@ class Statement implements IStatement {
             try {
                 $stmt_count = $db->prepare("SELECT COUNT(*) FROM ($sql) as innerCount");
 
-                if ($stmt_count != false) {
+                if ($stmt_count !== false) {
                     foreach ($params as $pos => $param) {
                         $param = $this->boundVals[$param->index];
 
@@ -182,18 +182,18 @@ class Statement implements IStatement {
      * @override {@see IStatement::close()}
      */
     function close(): void {
-        if ($this->stmt != null) {
+        if ($this->stmt !== null) {
             $this->stmt->close();
             $this->stmt = null;
             $this->conn = null;
             $this->boundVals = [];
             
-            if ($this->cursor != null) {
+            if ($this->cursor !== null) {
                 $this->cursor->close();
                 $this->cursor = null;
             }
             
-            if ($this->stmt_count != null) {
+            if ($this->stmt_count !== null) {
                 $this->stmt_count->close();
                 $this->stmt_count = null;
             }
@@ -206,7 +206,7 @@ class Statement implements IStatement {
      * @override {@see IStatement::isClosed()}
      */
     function isClosed(): bool {
-        return $this->stmt == null;
+        return $this->stmt === null;
     }
     
     /**
@@ -266,7 +266,7 @@ class Statement implements IStatement {
      * @override {@see IStatement::enquire()}
      */
     public function enquire(mixed &...$data): Cursor {
-        if ($this->stmt == null) {
+        if ($this->stmt === null) {
             throw new SQLException("Cannot query a closed statement");
             
         } else {
@@ -275,13 +275,13 @@ class Statement implements IStatement {
 
         $numRows = -1;
         
-        if ($this->stmt_count != null) {
+        if ($this->stmt_count !== null) {
             try {
                 if ($this->stmt_count->reset()) {
                     $result = $this->stmt_count->execute();
                     
-                    if ($result != false) {
-                        if (($row = $result->fetcharray(SQLITE3_NUM)) != false) {
+                    if ($result !== false) {
+                        if (($row = $result->fetcharray(SQLITE3_NUM)) !== false) {
                             $numRows = $row[0];
                         }
                         
@@ -293,7 +293,7 @@ class Statement implements IStatement {
             } catch (Throwable $e) {}
         }
         
-        if ($this->cursor != null) {
+        if ($this->cursor !== null) {
             $this->cursor->close();
             $this->cursor = null;
             
@@ -347,7 +347,7 @@ class Statement implements IStatement {
      * @override {@see IStatement::execute()}
      */
     public function execute(mixed &...$data): int {
-        if ($this->stmt == null) {
+        if ($this->stmt === null) {
             throw new SQLException("Cannot execute a closed statement");
             
         } else {

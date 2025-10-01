@@ -101,7 +101,7 @@ class Connection extends BaseConnection {
      * @override {@see BaseConnection::getRawDatabase()}
      */
     public function getRawDatabase(): SQLite3 {
-        if ($this->db == null) {
+        if ($this->db === null) {
             throw new SQLException("Cannot get closed database resource");
         }
         
@@ -114,7 +114,7 @@ class Connection extends BaseConnection {
      * @override {@see BaseConnection::close()}
      */
     public function close(): void {
-        if ($this->db != null) {
+        if ($this->db !== null) {
             try {
                 $this->db->close();
 
@@ -133,7 +133,7 @@ class Connection extends BaseConnection {
      * @override {@see BaseConnection::isClosed()}
      */
     public function isClosed(): bool {
-        return $this->db == null;
+        return $this->db === null;
     }
     
     /**
@@ -142,7 +142,7 @@ class Connection extends BaseConnection {
      * @override {@see BaseConnection::isConnected()}
      */
     public function isConnected(): bool {
-        return $this->db != null;
+        return $this->db !== null;
     }
     
     /**
@@ -169,7 +169,7 @@ class Connection extends BaseConnection {
      * @override {@see BaseConnection::beginTransaction()}
      */
     public function beginTransaction(): bool {
-        if ($this->db == null) {
+        if ($this->db === null) {
             throw new SQLException("Cannot begin transaction on closed database");
         
         } else if ($this->autoCommit) {
@@ -191,7 +191,7 @@ class Connection extends BaseConnection {
      * @override {@see BaseConnection::endTransaction()}
      */
     public function endTransaction(): bool {
-        if ($this->db == null) {
+        if ($this->db === null) {
             throw new SQLException("Cannot end transaction on closed database");
         
         } else if (!$this->autoCommit) {
@@ -217,7 +217,7 @@ class Connection extends BaseConnection {
      * @override {@see BaseConnection::setTransactionSuccessful()}
      */
     public function setTransactionSuccessful(bool $status = true): void {
-        if ($this->db == null) {
+        if ($this->db === null) {
             throw new SQLException("Cannot change transaction status on closed database");
             
         } else if ($this->autoCommit) {
@@ -234,7 +234,7 @@ class Connection extends BaseConnection {
      * @override {@see BaseConnection::isTransactionSuccessful()}
      */
     public function isTransactionSuccessful(): bool {
-        return $this->db == null || $this->autoCommit || !$this->rollback;
+        return $this->db === null || $this->autoCommit || !$this->rollback;
     }
     
     /**
@@ -246,7 +246,7 @@ class Connection extends BaseConnection {
      * @override {@see BaseConnection::escape()}
      */
     public function escape(mixed $data): string {
-        if ($this->db == null) {
+        if ($this->db === null) {
             throw new SQLException("Cannot use escape feature on closed database");
         
         } else if (is_string($data)) {
@@ -267,7 +267,7 @@ class Connection extends BaseConnection {
      * @override {@see BaseConnection::prepare()}
      */
     public function prepare(string $sql): Statement {
-        if ($this->db == null) {
+        if ($this->db === null) {
             throw new SQLException("Cannot prepare statements on closed database");
         }
     
@@ -280,7 +280,7 @@ class Connection extends BaseConnection {
      * @override {@see BaseConnection::enquire()}
      */
     public function enquire(string $sql, mixed ...$data): Cursor {
-        if ($this->db == null) {
+        if ($this->db === null) {
             throw new SQLException("Cannot query a closed database");
             
         } else if (count($data) > 0) {
@@ -296,8 +296,8 @@ class Connection extends BaseConnection {
                  */
                 $result = $this->db->query("SELECT COUNT(*) FROM ($sql) as innerCount");
                 
-                if ($result != false) {
-                    if (($row = $result->fetcharray(SQLITE3_NUM)) != false) {
+                if ($result !== false) {
+                    if (($row = $result->fetcharray(SQLITE3_NUM)) !== false) {
                         $numRows = $row[0];
                     }
                     
@@ -344,7 +344,7 @@ class Connection extends BaseConnection {
      * @override {@see BaseConnection::execute()}
      */
     public function execute(string $sql, mixed ...$data): int {
-        if ($this->db == null) {
+        if ($this->db === null) {
             throw new SQLException("Cannot execute statements on closed database");
             
         } else if (count($data) > 0) {

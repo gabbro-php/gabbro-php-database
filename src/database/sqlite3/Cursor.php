@@ -92,7 +92,7 @@ class Cursor extends BaseCursor {
      * @override {$see ICursor::close()}
      */
     function close(): void {
-        if ($this->result != null) {
+        if ($this->result !== null) {
             try {
                 $this->result->finalize();
 
@@ -133,7 +133,7 @@ class Cursor extends BaseCursor {
      * @override {$see ICursor::moveTo()}
      */
     function moveTo(int $pos): bool {
-        if ($this->result != null) {
+        if ($this->result !== null) {
             if ($pos < 0) {
                 $numRows = $this->getCount();
                 $pos = $numRows + $pos;
@@ -161,7 +161,7 @@ class Cursor extends BaseCursor {
      * @override {$see ICursor::moveToNext()}
      */
     function moveToNext(): bool {
-        if ($this->result != null && $this->cache !== false) {
+        if ($this->result !== null && $this->cache !== false) {
             $this->offset++;
         
             if (($this->cache = $this->result->fetcharray(SQLITE3_BOTH)) !== false) {
@@ -204,7 +204,7 @@ class Cursor extends BaseCursor {
      * @override {$see ICursor::getCount()}
      */
     function getCount(): int {
-        if ($this->numRows < 0 && $this->result != null) {
+        if ($this->numRows < 0 && $this->result !== null) {
             try {
                 $this->result->reset();
                 $this->numRows = 0;
@@ -229,7 +229,7 @@ class Cursor extends BaseCursor {
      * @override {$see ICursor::getColumnCount()}
      */
     function getColumnCount(): int {
-        if ($this->result != null) {
+        if ($this->result !== null) {
             return $this->result->numColumns();
         }
         
