@@ -31,6 +31,35 @@ use gabbro\exception\SQLException;
 interface Cursor extends Closeable {
 
     /**
+     * Execute a closure with this cursor, ensuring that the cursor is properly
+     * released afterwards.
+     *
+     * @template T
+     * @param callable(self):T $closure   Closure to execute with this cursor.
+     * @return T                          The result of the closure.
+     */
+    function with(callable $closure): mixed;
+    
+    /**
+     * Move the cursor to the first row, and if a row exists, invoke the closure
+     * with this cursor. The closure is not invoked if the cursor is empty.
+     *
+     * **Important**
+     * This is mostly meant when you only care about the first result. 
+     * But if you for some reason want to iterate the cursor, make sure to
+     * use a `do/while` loop and not a normal `while`, seen as the first call
+     * to {@see Cursor::moveToNext()} has already been done.
+     *
+     * @template T
+     * @param callable(self):T $closure   Closure to execute with this cursor,
+     *                                    only if at least one row is available.
+     *
+     * @return T|null                     The result of the closure, or null if
+     *                                    the cursor was empty.
+     */
+    function withFirst(callable $closure): mixed;
+
+    /**
      * Moves the pointer to a requested position.
      *
      * Jump to a specific position in the result. 

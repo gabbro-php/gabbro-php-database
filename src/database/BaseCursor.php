@@ -38,5 +38,32 @@ abstract class BaseCursor implements Cursor {
             $this->getColumn($column) ?? $default
         );
     }
+    
+    /**
+     * {inheritdoc}
+     *
+     * @override {@see Cursor::with()}
+     */
+    function with(callable $closure): mixed {
+        try {
+            return $closure($this);
+            
+        } finally {
+            $this->close();
+        }
+    }
+    
+    /**
+     * {inheritdoc}
+     *
+     * @override {@see Cursor::withFirst()}
+     */
+    function withFirst(callable $closure): mixed {
+        if ($this->moveToNext()) {
+            return $this->with($closure);
+        }
+        
+        return null;
+    }
 }
 
