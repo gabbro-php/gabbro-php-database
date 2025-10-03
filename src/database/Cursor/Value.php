@@ -73,12 +73,16 @@ class Value {
      * - bool - 0 or 1
      * - numeric string - parsed to int
      *
-     * @return int
+     * @return ($allowNull is true ? int|null : int)
      *
      * @throws ValueTypeException if the value cannot be converted
      */
-    public function asInt(): int {
+    public function asInt(bool $allowNull = false): int|null {
         if ($this->value === null) {
+            if ($allowNull) {
+                return null;
+            }
+            
             throw new ValueTypeException("Cannot cast NULL to int");
 
         } else if (is_int($this->value)) {
@@ -104,12 +108,16 @@ class Value {
      * - int/bool - cast to float
      * - numeric string - parsed to float
      *
-     * @return float
+     * @return ($allowNull is true ? float|null : float)
      *
      * @throws ValueTypeException if the value cannot be converted
      */
-    public function asFloat(): float {
+    public function asFloat(bool $allowNull = false): float|null {
         if ($this->value === null) {
+            if ($allowNull) {
+                return null;
+            }
+            
             throw new ValueTypeException("Cannot cast NULL to float");
 
         } else if (is_float($this->value)) {
@@ -135,12 +143,16 @@ class Value {
      * - int/float - false if 0, true otherwise
      * - string - false if empty or "0", true otherwise
      *
-     * @return bool
+     * @return ($allowNull is true ? bool|null : bool)
      *
      * @throws ValueTypeException if the value cannot be converted
      */
-    public function asBoolean(): bool {
+    public function asBoolean(bool $allowNull = false): bool|null {
         if ($this->value === null) {
+            if ($allowNull) {
+                return null;
+            }
+            
             throw new ValueTypeException("Cannot cast NULL to bool");
 
         } else if (is_bool($this->value)) {
@@ -167,12 +179,16 @@ class Value {
      * - int/float/bool - cast to string
      * - DateTimeInterface - formatted as RFC3339
      *
-     * @return string
+     * @return ($allowNull is true ? string|null : string)
      *
      * @throws ValueTypeException if the value cannot be converted
      */
-    public function asString(): string {
+    public function asString(bool $allowNull = false): string|null {
         if ($this->value === null) {
+            if ($allowNull) {
+                return null;
+            }
+            
             throw new ValueTypeException("Cannot cast NULL to string");
 
         } else if (is_string($this->value)) {
@@ -209,12 +225,16 @@ class Value {
      * should be limited to absolute necessity and the size of these blobs should be kept
      * at a minimum. 
      *
-     * @return Stream
+     * @return ($allowNull is true ? Stream|null : Stream)
      *
      * @throws ValueTypeException if the value cannot be converted
      */
-    public function asBlob(): Stream {
+    public function asBlob(bool $allowNull = false): Stream|null {
         if ($this->value === null) {
+            if ($allowNull) {
+                return null;
+            }
+            
             throw new ValueTypeException("Cannot cast NULL to BLOB");
 
         } else if (is_string($this->value)) {
