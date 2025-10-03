@@ -142,6 +142,20 @@ interface Connection extends Closeable {
      * @return bool         True if the connection is alive, false otherwise.
      */
     function isConnected(): bool;
+    
+    /**
+     * Get the id of the last inserted row.
+     *
+     * This method will return the id that was most recently inserted
+     * from this connection instance. If two or more connections
+     * are used, they will not affect each other.
+     *
+     * It requires that the table being inserted into, 
+     * has an `INTEGER PRIMARY KEY` column.
+     *
+     * @return int<0,max>
+     */
+    function getLastInsertId(): int;
 
     /**
      * Prepares and returns a statement.

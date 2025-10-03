@@ -148,6 +148,19 @@ class Connection extends BaseConnection {
     /**
      * {@inheritdoc}
      *
+     * @override {@see BaseConnection::getLastInsertId()}
+     */
+    public function getLastInsertId(): int {
+        if ($this->db === null) {
+            return 0;
+        }
+    
+        return $this->db->lastInsertRowID();
+    }
+    
+    /**
+     * {@inheritdoc}
+     *
      * @override {@see BaseConnection::driver()}
      */
     public function driver(): string {
