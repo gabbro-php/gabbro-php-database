@@ -1,6 +1,6 @@
 {
     "name": "gabbro-php/database",
-    "version": "1.006493",
+    "version": "1.006682",
     "license": "MIT",
     "description": "Database library that unifies communications with multiple databases",
     "type": "library",
